@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CoinMark } from './components/CoinMark'
 import { CoinViewer } from './components/CoinViewer'
+import { CropDialog } from './components/CropDialog'
 import { DetailsPanel } from './components/DetailsPanel'
 import { HowItWorks } from './components/HowItWorks'
 import { LettersPanel } from './components/LettersPanel'
@@ -17,6 +18,8 @@ import type { CoinSource, Detection, DetectionResult } from './lib/types'
 interface Analysis {
   source: CoinSource
   file?: File
+  /** The uncropped upload, kept so the user can re-crop. */
+  original?: File
   aspect: number
   status: 'detecting' | 'ready' | 'error'
   result: DetectionResult | null
@@ -41,6 +44,7 @@ export default function App() {
   const [minConfidence, setMinConfidence] = useState(FEATURE_MIN_CONFIDENCE)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [showBoxes, setShowBoxes] = useState(true)
+  const [cropping, setCropping] = useState<File | null>(null)
   const abortRef = useRef<AbortController | null>(null)
 
   const startFresh = (next: Analysis | null) => {
@@ -69,8 +73,8 @@ export default function App() {
     }
   }, [])
 
-  const handleFile = useCallback(
-    async (file: File) => {
+  const analyzeFile = useCallback(
+    async (file: File, original: File) => {
       const url = URL.createObjectURL(file)
       let aspect: number
       try {
@@ -80,11 +84,17 @@ export default function App() {
         alert((e as Error).message)
         return
       }
-      startFresh({ source: { kind: 'upload', name: file.name, url }, file, aspect, status: 'detecting', result: null, error: null })
+      startFresh({ source: { kind: 'upload', name: original.name, url }, file, original, aspect, status: 'detecting', result: null, error: null })
       void runDetection(file)
     },
     [runDetection],
   )
+
+  /** New uploads go through the crop step first. */
+  const handleFile = useCallback((file: File) => {
+    if (!file.type.startsWith('image/')) return alert('Please choose an image file.')
+    setCropping(file)
+  }, [])
 
   const handleDemo = (demo: DemoCoin) => {
     const { width, height } = demo.result.image
@@ -101,7 +111,7 @@ export default function App() {
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       const file = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith('image/'))
-      if (file) void handleFile(file)
+      if (file) handleFile(file)
     }
     window.addEventListener('paste', onPaste)
     return () => window.removeEventListener('paste', onPaste)
@@ -137,7 +147,7 @@ export default function App() {
   const setAll = (enabled: boolean) => setDisabled(enabled ? new Set() : new Set(shown.map((d) => d.id)))
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col overflow-x-clip">
       <header className="sticky top-0 z-20 border-b border-white/[0.05] bg-ink-950/70 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <button onClick={() => startFresh(null)} className="flex items-center gap-2.5" aria-label="Home">
@@ -168,8 +178,8 @@ export default function App() {
             <HowItWorks />
           </>
         ) : (
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
-            <div className="animate-fade-up lg:sticky lg:top-24">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
+            <div className="animate-fade-up min-w-0 lg:sticky lg:top-24">
               <CoinViewer
                 url={analysis.source.url}
                 name={analysis.source.name}
@@ -184,10 +194,11 @@ export default function App() {
                 onShowBoxesChange={setShowBoxes}
                 detecting={analysis.status === 'detecting'}
                 onReset={() => startFresh(null)}
+                onCrop={analysis.original ? () => setCropping(analysis.original!) : undefined}
               />
             </div>
 
-            <div className="flex flex-col gap-5">
+            <div className="flex min-w-0 flex-col gap-5">
               <ResultCard
                 proba={proba}
                 detecting={analysis.status === 'detecting'}
@@ -214,6 +225,19 @@ export default function App() {
           </div>
         )}
       </main>
+
+      {cropping && (
+        <CropDialog
+          key={`${cropping.name}-${cropping.lastModified}-${cropping.size}`}
+          file={cropping}
+          onCancel={() => setCropping(null)}
+          onDone={(file) => {
+            const original = cropping
+            setCropping(null)
+            void analyzeFile(file, original)
+          }}
+        />
+      )}
 
       <footer className="border-t border-white/[0.05] px-4 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] text-center text-xs text-stone-600">
         Predictions are estimates from machine-learning models and may be wrong.

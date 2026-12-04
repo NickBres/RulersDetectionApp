@@ -25,7 +25,7 @@ interface LetterInfo {
 }
 
 const INFO: Record<LetterClass, LetterInfo> = {
-  A: { name: 'Aleph', glyph: 'א', color: '#ff7a59' },
+  A: { name: 'Alpha', glyph: 'Α', color: '#ff7a59' }, // Greek alpha monogram, not Hebrew aleph
   Bet: { name: 'Bet', glyph: 'ב', color: '#4ade80' },
   Gimel: { name: 'Gimel', glyph: 'ג', color: '#60a5fa' },
   Dalet: { name: 'Dalet', glyph: 'ד', color: '#facc15' },

@@ -1,4 +1,4 @@
-import { Eye, EyeOff, RotateCcw } from 'lucide-react'
+import { Crop, Eye, EyeOff, RotateCcw } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { letterInfo } from '../lib/letters'
 import type { Detection } from '../lib/types'
@@ -19,6 +19,8 @@ interface Props {
   onShowBoxesChange: (v: boolean) => void
   detecting: boolean
   onReset: () => void
+  /** Re-open the crop step (uploads only). */
+  onCrop?: () => void
 }
 
 export function CoinViewer(p: Props) {
@@ -38,6 +40,11 @@ export function CoinViewer(p: Props) {
           >
             {p.showBoxes ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
           </IconButton>
+          {p.onCrop && (
+            <IconButton label="Re-crop" onClick={p.onCrop}>
+              <Crop className="size-4" />
+            </IconButton>
+          )}
           <IconButton label="Analyze another coin" onClick={p.onReset}>
             <RotateCcw className="size-4" />
           </IconButton>
