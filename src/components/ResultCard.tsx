@@ -69,10 +69,10 @@ export function ResultCard({ proba, detecting, error, onRetry }: Props) {
       <div className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-bronze-400/15 blur-3xl" />
 
       <div className="relative flex items-start justify-between gap-4">
-        <p className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.18em] text-stone-500 uppercase">
+        <p className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.12em] whitespace-nowrap text-stone-500 uppercase min-[360px]:tracking-[0.18em]">
           <Crown className="size-3.5 text-bronze-400" /> Most likely ruler
         </p>
-        <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${v.tone}`}>{v.label}</span>
+        <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${v.tone}`}>{v.label}</span>
       </div>
 
       <div className="relative mt-4 flex items-end justify-between gap-4">

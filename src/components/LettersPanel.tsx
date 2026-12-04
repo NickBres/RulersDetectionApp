@@ -19,7 +19,7 @@ export function LettersPanel(p: Props) {
   const allOn = visible.every((d) => !p.disabled.has(d.id))
 
   return (
-    <div className="card p-6 sm:p-7">
+    <div className="card @container p-6 sm:p-7">
       <div className="flex items-baseline justify-between gap-3">
         <div>
           <h3 className="font-display text-xl font-semibold text-stone-50">Inscription</h3>
@@ -30,7 +30,7 @@ export function LettersPanel(p: Props) {
         {visible.length > 0 && (
           <button
             onClick={() => p.onSetAll(!allOn)}
-            className="rounded-full px-3 py-1.5 text-sm font-medium text-bronze-300 transition hover:bg-bronze-400/10"
+            className="shrink-0 rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap text-bronze-300 transition hover:bg-bronze-400/10"
           >
             {allOn ? 'Deselect all' : 'Select all'}
           </button>
@@ -66,7 +66,7 @@ export function LettersPanel(p: Props) {
       )}
 
       <p className="mt-5 mb-3 text-xs text-stone-500">Tap a letter here or on the coin to include or exclude it.</p>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 @md:grid-cols-3">
         {visible.map((d) => {
           const { glyph, name, color } = letterInfo(d.class)
           const active = p.isActive(d)

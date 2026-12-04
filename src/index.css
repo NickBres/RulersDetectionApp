@@ -2,6 +2,11 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/fraunces';
 
+/* Short landscape screens (phones turned sideways). */
+@custom-variant short (@media (orientation: landscape) and (max-height: 520px));
+/* Landscape phones and small tablets: room for two columns before the lg breakpoint. */
+@custom-variant land (@media (orientation: landscape) and (min-width: 640px) and (max-width: 1023.98px));
+
 @theme {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
@@ -43,6 +48,12 @@
 @layer base {
   html {
     color-scheme: dark;
+    @media (min-width: 1800px) {
+      font-size: 112.5%;
+    }
+    @media (min-width: 2300px) {
+      font-size: 125%;
+    }
     -webkit-tap-highlight-color: transparent;
   }
   body {

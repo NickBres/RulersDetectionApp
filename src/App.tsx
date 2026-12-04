@@ -149,36 +149,36 @@ export default function App() {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip">
       <header className="sticky top-0 z-20 border-b border-white/[0.05] bg-ink-950/70 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <button onClick={() => startFresh(null)} className="flex items-center gap-2.5" aria-label="Home">
-            <CoinMark className="size-8" />
-            <span className="font-display text-lg font-semibold tracking-tight text-stone-100">
+            <CoinMark className="size-7 shrink-0 min-[360px]:size-8" />
+            <span className="font-display text-base font-semibold tracking-tight whitespace-nowrap text-stone-100 min-[360px]:text-lg">
               Hasmonean <span className="text-gold">Coins</span>
             </span>
           </button>
           {analysis ? (
             <button
               onClick={() => startFresh(null)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/10 px-4 text-sm font-medium text-stone-200 transition hover:bg-white/[0.06]"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-white/10 px-3 text-sm whitespace-nowrap min-[360px]:px-4 font-medium text-stone-200 transition hover:bg-white/[0.06]"
             >
               <ArrowLeft className="size-4" /> New coin
             </button>
           ) : (
-            <a href="#how" className="text-sm font-medium text-stone-400 transition hover:text-stone-100">
+            <a href="#how" className="shrink-0 text-sm font-medium whitespace-nowrap text-stone-400 transition hover:text-stone-100">
               How it works
             </a>
           )}
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-10 pb-20 sm:px-6 sm:pt-16">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-20 short:pt-6 sm:px-6 sm:pt-16">
         {!analysis ? (
           <>
             <UploadHero demos={DEMO_COINS} onFile={handleFile} onDemo={handleDemo} />
             <HowItWorks />
           </>
         ) : (
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 land:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] land:items-start lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
             <div className="animate-fade-up min-w-0 lg:sticky lg:top-24">
               <CoinViewer
                 url={analysis.source.url}

@@ -28,7 +28,7 @@ export function CoinViewer(p: Props) {
   const unit = space ? Math.max(space.width, space.height) / 100 : 1
 
   return (
-    <div className="card overflow-hidden">
+    <div className="card overflow-hidden [--coin-h:68dvh] short:[--coin-h:calc(100dvh-10rem)]">
       <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3 sm:px-5">
         <p className="truncate text-sm font-medium text-stone-300" title={p.name}>
           {p.name}
@@ -54,7 +54,7 @@ export function CoinViewer(p: Props) {
       <div className="grid place-items-center bg-[radial-gradient(circle_at_50%_40%,rgb(255_255_255/0.05),transparent_65%)] p-3 sm:p-6">
         <div
           className="relative overflow-hidden rounded-2xl"
-          style={{ aspectRatio: String(p.aspect), width: `min(100%, calc(68dvh * ${p.aspect}))` }}
+          style={{ aspectRatio: String(p.aspect), width: `min(100%, calc(var(--coin-h) * ${p.aspect}))` }}
         >
           <img src={p.url} alt="Coin" className="absolute inset-0 size-full object-contain" draggable={false} />
 

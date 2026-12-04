@@ -47,9 +47,9 @@ export function CropDialog({ file, onCancel, onDone }: Props) {
       role="dialog"
       aria-modal="true"
       aria-label="Crop the coin"
-      className="animate-fade-up fixed inset-0 z-50 flex flex-col bg-ink-950"
+      className="animate-fade-up fixed inset-0 z-50 flex flex-col bg-ink-950 short:grid short:grid-cols-[minmax(0,1fr)_17rem] short:grid-rows-[auto_minmax(0,1fr)] short:pr-[env(safe-area-inset-right)] short:pl-[env(safe-area-inset-left)]"
     >
-      <div className="flex items-center justify-between gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:px-6">
+      <div className="flex items-center justify-between gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 short:col-start-2 short:row-start-1 sm:px-6">
         <button
           onClick={onCancel}
           aria-label="Cancel"
@@ -70,7 +70,7 @@ export function CropDialog({ file, onCancel, onDone }: Props) {
         </button>
       </div>
 
-      <div className="relative min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1 short:col-start-1 short:row-span-2 short:row-start-1">
         <Cropper
           image={url}
           crop={crop}
@@ -90,7 +90,7 @@ export function CropDialog({ file, onCancel, onDone }: Props) {
         />
       </div>
 
-      <div className="mx-auto w-full max-w-md px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      <div className="mx-auto w-full max-w-md px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] short:col-start-2 short:row-start-2 short:self-end">
         <label htmlFor="zoom" className="sr-only">
           Zoom
         </label>
@@ -107,7 +107,7 @@ export function CropDialog({ file, onCancel, onDone }: Props) {
           <span className="pointer-coarse:hidden">Drag to move · scroll or slide to zoom</span>
           <span className="hidden pointer-coarse:inline">Drag to move · pinch to zoom</span>
         </p>
-        <div className="mt-4 grid grid-cols-2 gap-3">
+        <div className="mt-4 grid grid-cols-2 gap-3 short:grid-cols-1">
           <button
             onClick={() => onDone(file)}
             disabled={busy}
