@@ -1,6 +1,6 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/familjen-grotesk';
+@import '@fontsource-variable/noto-sans-hebrew';
 
 /* Short landscape screens (phones turned sideways). */
 @custom-variant short (@media (orientation: landscape) and (max-height: 520px));
@@ -8,18 +8,21 @@
 @custom-variant land (@media (orientation: landscape) and (min-width: 640px) and (max-width: 1023.98px));
 
 @theme {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
-  --font-hebrew: 'SBL Hebrew', 'Noto Serif Hebrew', 'Times New Roman', serif;
+  --font-sans: 'Familjen Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-hebrew: 'Noto Sans Hebrew Variable', 'Arial Hebrew', 'Familjen Grotesk Variable', Arial, sans-serif;
 
-  --color-ink-950: #0b0908;
-  --color-ink-900: #14110f;
-  --color-ink-800: #1d1916;
-  --color-bronze-200: #f3dcb4;
-  --color-bronze-300: #e8c38a;
-  --color-bronze-400: #d6a35c;
-  --color-bronze-500: #b8823e;
-  --color-bronze-600: #8f6230;
+  --color-page: #1b1612;
+  --color-band: #251d17;
+  --color-surface: #2e241c;
+  --color-tile: #37291c;
+  --color-ink: #f2ebe1;
+  --color-muted: #bcae9e;
+  --color-mark: #d9a65f;
+  --color-on-mark: #170f08;
+  /* The letter being pointed at. Same in both themes, because it also sits on the coin. */
+  --color-hot: #ff9a52;
+  --color-on-hot: #160d05;
+  --color-bad: #ff9c86;
 
   --animate-fade-up: fade-up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-scan: scan 1.1s ease-in-out infinite alternate;
@@ -54,52 +57,26 @@
   }
 }
 
-:root {
-  --page-glow-1: rgb(214 163 92 / 0.13);
-  --page-glow-2: rgb(143 98 48 / 0.08);
-  --card-bg: rgb(255 255 255 / 0.025);
-  --card-shadow: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 20px 50px -20px rgb(0 0 0 / 0.6);
-  --coin-shadow: 0 15px 35px -10px rgb(0 0 0 / 0.8);
-  /* How far letter colours are darkened when used as text. */
-  --letter-shade: 0%;
+:root[data-theme='light'] {
+  --color-page: #f1efeb;
+  --color-band: #e6e1d8;
+  --color-surface: #fbfaf8;
+  --color-tile: #dfd6c8;
+  --color-ink: #1b1612;
+  --color-muted: #5d5247;
+  --color-mark: #7d4f17;
+  --color-on-mark: #ffffff;
+  --color-bad: #a3291a;
 }
 
-/*
- * Light theme: the same bronze design on warm paper. The palette is redefined rather than each
- * component restyled, so "stone-100" always means strong text and "ink-950" always means the page.
- */
-:root[data-theme='light'] {
-  --color-ink-950: #f7f5f1;
-  --color-ink-900: #ffffff;
-  --color-ink-800: #efebe4;
-  --color-white: #1c1410;
-  --color-stone-50: #1c1917;
-  --color-stone-100: #292524;
-  --color-stone-200: #3a3532;
-  --color-stone-300: #44403c;
-  --color-stone-400: #57524d;
-  --color-stone-500: #69635d;
-  --color-stone-600: #726b65;
-  --color-bronze-200: #6f4512;
-  --color-bronze-300: #8a5a1c;
-  --color-bronze-400: #a06a26;
-  --color-bronze-500: #774a12;
-  --color-bronze-600: #5e3a0e;
-  --color-emerald-300: #046c4e;
-  --color-rose-300: #b4123a;
-
-  --page-glow-1: rgb(214 163 92 / 0.28);
-  --page-glow-2: rgb(214 163 92 / 0.14);
-  --card-bg: rgb(255 255 255 / 0.8);
-  --card-shadow: 0 1px 2px rgb(60 40 15 / 0.05), 0 16px 40px -20px rgb(60 40 15 / 0.22);
-  --coin-shadow: 0 14px 28px -12px rgb(60 40 15 / 0.55);
-  --letter-shade: 52%;
+:root {
+  --gutter: clamp(1.25rem, 3.8vw, 6rem);
 }
 
 @layer base {
   html {
     color-scheme: dark;
-    background: var(--color-ink-950);
+    background: var(--color-page);
     &[data-theme='light'] {
       color-scheme: light;
     }
@@ -112,18 +89,8 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply font-sans text-stone-200 antialiased;
+    @apply font-sans text-ink antialiased;
     min-height: 100dvh;
-  }
-  /* A fixed layer instead of background-attachment, which stutters or is ignored on phones. */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background:
-      radial-gradient(60rem 40rem at 50% -10%, var(--page-glow-1), transparent 70%),
-      radial-gradient(40rem 30rem at 100% 100%, var(--page-glow-2), transparent 70%);
   }
   button,
   a,
@@ -134,24 +101,118 @@
     cursor: pointer;
   }
   ::selection {
-    @apply bg-bronze-400/30 text-bronze-200;
+    @apply bg-hot text-on-hot;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-bronze-400;
+    @apply outline-3 outline-offset-3 outline-mark;
   }
 }
 
-@utility card {
-  @apply rounded-3xl border border-white/[0.07] bg-(--card-bg) shadow-(--card-shadow);
+/* Page width and side margins, clear of the notch on sideways phones. */
+@utility wrap {
+  width: 100%;
+  max-width: 112rem;
+  margin-inline: auto;
+  padding-right: max(var(--gutter), env(safe-area-inset-right));
+  padding-left: max(var(--gutter), env(safe-area-inset-left));
 }
 
-/* Text in a letter colour (set with --letter), readable in both themes. */
-@utility text-letter {
-  color: color-mix(in oklab, var(--letter), #1c1410 var(--letter-shade));
-}
+@layer components {
+  /* Two cut corners, like a clipped coin. They swap sides on hover. */
+  .btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    min-height: 3.25rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding-inline: 1.5rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-on-mark);
+    --fill: var(--color-mark);
+    --cut: 0.7rem;
+  }
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--fill);
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 100%, 0 var(--cut));
+    transition:
+      clip-path 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-quiet {
+    color: var(--color-ink);
+    --fill: var(--color-tile);
+  }
+  .btn-small {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    font-size: 1rem;
+    --cut: 0.55rem;
+  }
+  .btn:active::before {
+    transform: scale(0.96);
+  }
+  .btn:disabled {
+    opacity: 0.6;
+  }
+  @media (hover: hover) {
+    .btn:not(:disabled):hover::before {
+      clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 0);
+    }
+  }
 
-@utility text-gold {
-  @apply bg-gradient-to-b from-bronze-200 via-bronze-300 to-bronze-500 bg-clip-text text-transparent;
+  .hero {
+    display: grid;
+    min-height: 100svh;
+    grid-template: 'title lead' auto 'title action' auto 'stage stage' 1fr / 7fr 5fr;
+    align-items: start;
+    gap: clamp(0.85rem, 1.65vw, 2rem);
+    padding-block: var(--gutter);
+  }
+  .hero-title {
+    font-size: clamp(2.6rem, 7.2vw, 9.5rem);
+    line-height: 0.94;
+  }
+  .stage {
+    display: grid;
+    align-self: stretch;
+    grid-template: 'coin letters rulers' auto 'coin letters open' auto / minmax(0, 5fr) minmax(0, 5fr) minmax(0, 4fr);
+    align-content: center;
+    align-items: center;
+    gap: 1.25rem clamp(1.5rem, 4vw, 5rem);
+    padding-top: 1rem;
+  }
+  .stage-coin {
+    width: min(100%, max(54svh, 15rem));
+  }
+  @media (max-width: 760px) {
+    .hero {
+      min-height: 0;
+      grid-template: 'title' auto 'lead' auto 'action' auto 'stage' auto / minmax(0, 1fr);
+      gap: 1.1rem;
+      padding-top: 2rem;
+    }
+    .btn:not(.btn-small) {
+      padding-inline: 1.15rem;
+    }
+    .hero-title {
+      font-size: clamp(2.4rem, 12.4vw, 5.5rem);
+    }
+    .stage {
+      grid-template: 'rulers' auto 'coin' auto 'letters' auto 'open' auto / minmax(0, 1fr);
+      padding-block: 1.75rem 1.25rem;
+    }
+    .stage-coin {
+      width: min(80vw, 24rem);
+    }
+  }
 }
 
 /* First-load entrance: children rise one after another. */
@@ -176,16 +237,6 @@
 .reveal[data-shown='false'] {
   opacity: 0;
   transform: translateY(20px);
-}
-
-/* Sample coins lean toward the mouse and catch the light. */
-.coin-tilt {
-  transform: perspective(500px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.coin-glint {
-  background: radial-gradient(circle at var(--glint-x, 50%) var(--glint-y, 50%), rgb(255 240 210 / 0.55), transparent 55%);
-  mix-blend-mode: soft-light;
 }
 
 /* Expandable panels open smoothly where the browser can animate to auto height. */
@@ -224,11 +275,11 @@
 }
 
 input[type='range'] {
-  @apply h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/10 accent-bronze-400;
+  @apply h-1.5 w-full cursor-pointer appearance-none rounded-full bg-ink/20 accent-mark;
 }
 input[type='range']::-webkit-slider-thumb {
-  @apply transition-transform hover:scale-110 active:scale-125 size-5 appearance-none rounded-full border-2 border-ink-950 bg-bronze-300 shadow-lg;
+  @apply transition-transform hover:scale-110 active:scale-125 size-5 appearance-none rounded-full border-2 border-page bg-mark;
 }
 input[type='range']::-moz-range-thumb {
-  @apply transition-transform hover:scale-110 active:scale-125 size-5 rounded-full border-2 border-ink-950 bg-bronze-300 shadow-lg;
+  @apply transition-transform hover:scale-110 active:scale-125 size-5 rounded-full border-2 border-page bg-mark;
 }

@@ -21,26 +21,25 @@ export type LetterClass = (typeof ALL_LETTERS)[number]
 interface LetterInfo {
   name: string
   glyph: string
-  color: string
 }
 
 const INFO: Record<LetterClass, LetterInfo> = {
-  A: { name: 'Alpha', glyph: 'Α', color: '#ff7a59' }, // Greek alpha monogram, not Hebrew aleph
-  Bet: { name: 'Bet', glyph: 'ב', color: '#4ade80' },
-  Gimel: { name: 'Gimel', glyph: 'ג', color: '#60a5fa' },
-  Dalet: { name: 'Dalet', glyph: 'ד', color: '#facc15' },
-  Hei: { name: 'Hei', glyph: 'ה', color: '#c084fc' },
-  Vav: { name: 'Vav', glyph: 'ו', color: '#f87171' },
-  Het: { name: 'Het', glyph: 'ח', color: '#2dd4bf' },
-  Yod: { name: 'Yod', glyph: 'י', color: '#38bdf8' },
-  Kaf: { name: 'Kaf', glyph: 'כ', color: '#e879f9' },
-  Lamed: { name: 'Lamed', glyph: 'ל', color: '#fb923c' },
-  Mem: { name: 'Mem', glyph: 'מ', color: '#a3e635' },
-  Nun: { name: 'Nun', glyph: 'נ', color: '#94a3b8' },
-  Resh: { name: 'Resh', glyph: 'ר', color: '#f472b6' },
-  Taf: { name: 'Taf', glyph: 'ת', color: '#fde68a' },
+  A: { name: 'Alpha', glyph: 'Α' }, // Greek alpha monogram, not Hebrew aleph
+  Bet: { name: 'Bet', glyph: 'ב' },
+  Gimel: { name: 'Gimel', glyph: 'ג' },
+  Dalet: { name: 'Dalet', glyph: 'ד' },
+  Hei: { name: 'Hei', glyph: 'ה' },
+  Vav: { name: 'Vav', glyph: 'ו' },
+  Het: { name: 'Het', glyph: 'ח' },
+  Yod: { name: 'Yod', glyph: 'י' },
+  Kaf: { name: 'Kaf', glyph: 'כ' },
+  Lamed: { name: 'Lamed', glyph: 'ל' },
+  Mem: { name: 'Mem', glyph: 'מ' },
+  Nun: { name: 'Nun', glyph: 'נ' },
+  Resh: { name: 'Resh', glyph: 'ר' },
+  Taf: { name: 'Taf', glyph: 'ת' },
 }
 
 export function letterInfo(cls: string): LetterInfo {
-  return INFO[cls as LetterClass] ?? { name: cls, glyph: '?', color: '#a8a29e' }
+  return INFO[cls as LetterClass] ?? { name: cls, glyph: '?' }
 }

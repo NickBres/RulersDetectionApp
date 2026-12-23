@@ -30,43 +30,37 @@ export function CoinViewer(p: Props) {
   const unit = space ? Math.max(space.width, space.height) / 100 : 1
 
   return (
-    <div className="card overflow-hidden [--coin-h:68dvh] short:[--coin-h:calc(100dvh-10rem)]">
-      <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3 sm:px-5">
-        <p className="truncate text-sm font-medium text-stone-300" title={p.name}>
-          {p.name}
-        </p>
+    <div className="[--coin-h:78dvh] short:[--coin-h:calc(100dvh-7rem)] max-lg:[--coin-h:62dvh]">
+      <div className="flex items-center justify-between gap-3">
+        <button onClick={p.onReset} className="btn btn-quiet btn-small group">
+          <ArrowLeft className="size-5 transition-transform group-hover:-translate-x-0.5" /> New coin
+        </button>
         <div className="flex shrink-0 items-center gap-1">
           <IconButton
             label={p.showBoxes ? 'Hide letter boxes' : 'Show letter boxes'}
             onClick={() => p.onShowBoxesChange(!p.showBoxes)}
           >
-            {p.showBoxes ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
+            {p.showBoxes ? <Eye className="size-5" /> : <EyeOff className="size-5" />}
           </IconButton>
           {p.onCrop && (
             <IconButton label="Re-crop" onClick={p.onCrop}>
-              <Crop className="size-4" />
+              <Crop className="size-5" />
             </IconButton>
           )}
-          <button
-            onClick={p.onReset}
-            className="group ml-1 inline-flex h-9 items-center gap-1.5 rounded-full border border-white/10 px-3 text-sm font-medium whitespace-nowrap text-stone-200 transition hover:bg-white/[0.06] active:scale-95"
-          >
-            <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" /> New coin
-          </button>
         </div>
       </div>
 
-      <div className="grid place-items-center bg-[radial-gradient(circle_at_50%_40%,rgb(255_255_255/0.05),transparent_65%)] p-3 sm:p-6">
+      <div className="mt-5 grid place-items-center">
         <div
-          className="relative overflow-hidden rounded-2xl"
+          className="relative overflow-hidden"
           style={{ aspectRatio: String(p.aspect), width: `min(100%, calc(var(--coin-h) * ${p.aspect}))` }}
         >
           <img src={p.url} alt="Coin" className="absolute inset-0 size-full object-contain" style={{ viewTransitionName: 'coin' }} draggable={false} />
 
           {p.detecting && (
-            <div className="pointer-events-none absolute inset-0 bg-ink-950/40">
+            <div className="pointer-events-none absolute inset-0 bg-black/40">
               <div className="animate-scan absolute inset-0 grid items-center">
-                <div className="h-24 bg-gradient-to-b from-transparent via-[#e8c38a]/45 to-transparent" />
+                <div className="h-24 bg-gradient-to-b from-transparent via-[#f0c68c]/50 to-transparent" />
               </div>
             </div>
           )}
@@ -79,9 +73,10 @@ export function CoinViewer(p: Props) {
               onPointerLeave={() => p.onHover(null)}
             >
               {p.detections.map((d, i) => {
-                const { color, glyph } = letterInfo(d.class)
+                const glyph = letterInfo(d.class).glyph
                 const active = p.isActive(d)
                 const hovered = p.hoveredId === d.id
+                const color = hovered ? 'var(--color-hot)' : '#f0c68c'
                 const dimmed = p.hoveredId !== null && !hovered
                 const left = d.x - d.width / 2
                 const top = d.y - d.height / 2
@@ -97,21 +92,35 @@ export function CoinViewer(p: Props) {
                     onPointerEnter={() => p.onHover(d.id)}
                     onClick={() => p.onToggle(d.id)}
                   >
+                    {/* A dark edge under the box keeps it visible on pale coins. */}
                     <rect
                       x={left}
                       y={top}
                       width={d.width}
                       height={d.height}
-                      rx={unit * 1.2}
-                      fill={hovered ? `${color}26` : 'transparent'}
-                      stroke={color}
-                      strokeDasharray={active ? undefined : "6 5"}
+                      rx={unit * 0.6}
+                      fill="none"
+                      stroke="#160d05"
+                      strokeOpacity={active ? 0.6 : 0}
+                      strokeWidth={5}
                       vectorEffect="non-scaling-stroke"
-                      className="transition-[fill,stroke-width]"
+                    />
+                    <rect
+                      data-letter={d.id}
+                      x={left}
+                      y={top}
+                      width={d.width}
+                      height={d.height}
+                      rx={unit * 0.6}
+                      fill="transparent"
+                      stroke={color}
+                      strokeDasharray={active ? undefined : '6 5'}
+                      vectorEffect="non-scaling-stroke"
+                      className="transition-[stroke,stroke-width]"
                       style={{ strokeWidth: hovered ? 3 : 2 }}
                     />
                     <g transform={`translate(${left}, ${Math.max(0, top - fs * 1.45)})`}>
-                      <rect width={fs * 1.5} height={fs * 1.3} rx={fs * 0.35} fill={color} />
+                      <rect width={fs * 1.5} height={fs * 1.3} rx={fs * 0.2} fill={color} />
                       <text
                         x={fs * 0.75}
                         y={fs * 1.02}
@@ -119,7 +128,7 @@ export function CoinViewer(p: Props) {
                         fontSize={fs}
                         fontFamily="var(--font-hebrew)"
                         fontWeight={700}
-                        fill="#0b0908"
+                        fill="#160d05"
                       >
                         {glyph}
                       </text>
@@ -131,6 +140,9 @@ export function CoinViewer(p: Props) {
           )}
         </div>
       </div>
+      <p className="mt-4 truncate text-center text-base text-muted" title={p.name}>
+        {p.name}
+      </p>
     </div>
   )
 }
@@ -141,7 +153,7 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
       onClick={onClick}
       title={label}
       aria-label={label}
-      className="grid size-9 place-items-center rounded-full text-stone-400 transition hover:bg-white/[0.06] hover:text-stone-100 active:scale-90"
+      className="grid size-11 place-items-center rounded-md text-muted transition hover:bg-tile hover:text-ink active:scale-90"
     >
       {children}
     </button>

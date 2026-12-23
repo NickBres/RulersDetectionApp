@@ -6,7 +6,7 @@ export type Theme = 'light' | 'dark'
 
 // The script in index.html applies the first theme before paint. Keep the key and colours in sync with it.
 const KEY = 'theme'
-const BROWSER_BAR: Record<Theme, string> = { light: '#f7f5f1', dark: '#0b0908' }
+const BROWSER_BAR: Record<Theme, string> = { light: '#f1efeb', dark: '#1b1612' }
 
 const saved = () => {
   try {

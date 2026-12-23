@@ -6,11 +6,12 @@ import { CoinViewer } from './components/CoinViewer'
 import { CropDialog } from './components/CropDialog'
 import { DetailsPanel } from './components/DetailsPanel'
 import { FloatingMenu, type MenuItem } from './components/FloatingMenu'
+import { Footer } from './components/Footer'
 import { HowItWorks } from './components/HowItWorks'
 import { LettersPanel } from './components/LettersPanel'
 import { ResultCard } from './components/ResultCard'
 import { UploadHero } from './components/UploadHero'
-import { predictProba } from './lib/classifier'
+import { predictProba, type RulerId } from './lib/classifier'
 import { DetectError, detectLetters } from './lib/detect'
 import { DEMO_COINS, type DemoCoin } from './lib/demos'
 import { buildFeatureVector, FEATURE_MIN_CONFIDENCE } from './lib/features'
@@ -59,7 +60,7 @@ export default function App() {
   const [showBoxes, setShowBoxes] = useState(true)
   const [cropping, setCropping] = useState<File | null>(null)
   /** The sample whose coin travels to and from the result. */
-  const [lastDemo, setLastDemo] = useState<string | null>(null)
+  const [lastDemo, setLastDemo] = useState<RulerId | null>(null)
   /** Entrance animations play on the first visit to the home screen only. */
   const [intro, setIntro] = useState(true)
   /** Letters appear one by one when a result arrives, and at once after that. */
@@ -210,16 +211,16 @@ export default function App() {
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip">
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-20 short:pt-6 sm:px-6 sm:pt-16">
+      <main className="flex-1">
         {!analysis ? (
           <>
             <UploadHero demos={DEMO_COINS} intro={intro} lastDemo={lastDemo} onFile={handleFile} onDemo={handleDemo} />
-            <HowItWorks intro={intro} />
+            <HowItWorks intro={intro} demo={DEMO_COINS[0]} />
             <About intro={intro} />
           </>
         ) : (
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 land:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] land:items-start lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
-            <div id="coin" className="animate-fade-up min-w-0 scroll-mt-6 lg:sticky lg:top-6">
+          <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-x-[clamp(2rem,6vw,8rem)] gap-y-12 pt-6 pb-24 land:grid-cols-2 land:items-start lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:pt-10">
+            <div id="coin" className="min-w-0 scroll-mt-6 land:sticky land:top-4 lg:sticky lg:top-8">
               <CoinViewer
                 url={analysis.source.url}
                 name={analysis.source.name}
@@ -239,7 +240,7 @@ export default function App() {
               />
             </div>
 
-            <div className="flex min-w-0 flex-col gap-5">
+            <div className="flex min-w-0 flex-col gap-14">
               <div id="ruler" className="scroll-mt-6">
                 <ResultCard
                   proba={proba}
@@ -253,7 +254,6 @@ export default function App() {
                   <LettersPanel
                     rows={rows}
                     detail={detections.find((d) => d.id === (hoveredId ?? lastId)) ?? null}
-                    stagger={!settled}
                     isActive={isActive}
                     disabled={disabled}
                     minConfidence={minConfidence}
@@ -282,9 +282,7 @@ export default function App() {
         />
       )}
 
-      <footer className="border-t border-white/[0.05] px-20 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] text-center text-xs text-stone-600">
-        Predictions are estimates from machine-learning models and may be wrong.
-      </footer>
+      <Footer />
     </div>
   )
 }

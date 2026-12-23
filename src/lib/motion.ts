@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 
 export const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
@@ -46,21 +46,32 @@ export function useFlip(list: RefObject<HTMLElement | null>, order: string) {
   }, [list, order])
 }
 
-/** Tilt an element's `.coin-tilt` child toward the mouse. Touch gets a press effect in CSS instead. */
-export const tiltHandlers = {
-  onPointerMove(e: PointerEvent<HTMLElement>) {
-    if (e.pointerType !== 'mouse') return
-    const box = e.currentTarget.getBoundingClientRect()
-    const x = (e.clientX - box.left) / box.width
-    const y = (e.clientY - box.top) / box.height
-    const { style } = e.currentTarget
-    style.setProperty('--tilt-x', `${(0.5 - y) * 28}deg`)
-    style.setProperty('--tilt-y', `${(x - 0.5) * 28}deg`)
-    style.setProperty('--glint-x', `${x * 100}%`)
-    style.setProperty('--glint-y', `${y * 100}%`)
-  },
-  onPointerLeave(e: PointerEvent<HTMLElement>) {
-    e.currentTarget.style.removeProperty('--tilt-x')
-    e.currentTarget.style.removeProperty('--tilt-y')
-  },
+/**
+ * Lift letters off the coin and set them down in their rows. Elements on both sides are paired by
+ * their `data-letter` value. Returns the animations so the caller can cancel them.
+ */
+export function liftLetters(coin: Element, rows: Element, delay: number) {
+  const centre = (el: Element) => {
+    const box = el.getBoundingClientRect()
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+  }
+  const from = new Map([...coin.querySelectorAll('[data-letter]')].map((el) => [el.getAttribute('data-letter'), centre(el)]))
+  const animations: Animation[] = []
+  rows.querySelectorAll('[data-letter]').forEach((tile, i) => {
+    const start = from.get(tile.getAttribute('data-letter'))
+    if (!start) return
+    const end = centre(tile)
+    const onCoin = `translate(${start.x - end.x}px, ${start.y - end.y}px)`
+    animations.push(
+      tile.animate(
+        [
+          { transform: `${onCoin} scale(0.8)`, opacity: 0 },
+          { transform: onCoin, opacity: 1, offset: 0.25 },
+          { transform: 'none', opacity: 1 },
+        ],
+        { duration: 850, delay: delay + i * 45, easing: EASE, fill: 'backwards' },
+      ),
+    )
+  })
+  return animations
 }

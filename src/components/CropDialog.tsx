@@ -45,24 +45,24 @@ export function CropDialog({ file, onCancel, onDone }: Props) {
       role="dialog"
       aria-modal="true"
       aria-label="Crop the coin"
-      className="animate-fade-up fixed inset-0 z-50 flex flex-col bg-ink-950 short:grid short:grid-cols-[minmax(0,1fr)_17rem] short:grid-rows-[auto_minmax(0,1fr)] short:pr-[env(safe-area-inset-right)] short:pl-[env(safe-area-inset-left)]"
+      className="animate-fade-up fixed inset-0 z-50 flex flex-col bg-page short:grid short:grid-cols-[minmax(0,1fr)_17rem] short:grid-rows-[auto_minmax(0,1fr)] short:pr-[env(safe-area-inset-right)] short:pl-[env(safe-area-inset-left)]"
     >
       <div className="flex items-center justify-between gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 short:col-start-2 short:row-start-1 sm:px-6">
         <button
           onClick={onCancel}
           aria-label="Cancel"
-          className="grid size-10 place-items-center rounded-full text-stone-400 hover:bg-white/[0.06] hover:text-stone-100"
+          className="grid size-11 place-items-center rounded-md text-muted transition hover:bg-tile hover:text-ink active:scale-90"
         >
           <X className="size-5" />
         </button>
         <div className="text-center">
-          <p className="font-display text-lg font-semibold text-stone-50">Crop the coin</p>
-          <p className="text-xs text-stone-500">Fit the coin inside the circle</p>
+          <p className="text-2xl leading-tight font-semibold tracking-tight">Crop the coin</p>
+          <p className="text-base text-muted">Fit the coin inside the circle</p>
         </div>
         <button
           onClick={() => setRotation((r) => (r + 90) % 360)}
           aria-label="Rotate 90°"
-          className="grid size-10 place-items-center rounded-full text-stone-400 hover:bg-white/[0.06] hover:text-stone-100"
+          className="grid size-11 place-items-center rounded-md text-muted transition hover:bg-tile hover:text-ink active:scale-90"
         >
           <RotateCw className="size-5" />
         </button>
@@ -85,7 +85,7 @@ export function CropDialog({ file, onCancel, onDone }: Props) {
           onCropComplete={(_, px) => setArea(px)}
           style={{
             containerStyle: { background: 'transparent' },
-            cropAreaStyle: { border: '2px solid var(--color-bronze-300)', color: 'color-mix(in srgb, var(--color-ink-950) 75%, transparent)' },
+            cropAreaStyle: { border: '2px solid var(--color-mark)', color: 'color-mix(in srgb, var(--color-page) 75%, transparent)' },
           }}
         />
       </div>
@@ -103,7 +103,7 @@ export function CropDialog({ file, onCancel, onDone }: Props) {
           value={zoom}
           onChange={(e) => setZoom(Number(e.target.value))}
         />
-        <p className="mt-2 text-center text-xs text-stone-500">
+        <p className="mt-2 text-center text-base text-muted">
           <span className="pointer-coarse:hidden">Drag to move · scroll or slide to zoom</span>
           <span className="hidden pointer-coarse:inline">Drag to move · pinch to zoom</span>
         </p>
@@ -111,14 +111,14 @@ export function CropDialog({ file, onCancel, onDone }: Props) {
           <button
             onClick={() => onDone(file)}
             disabled={busy}
-            className="h-12 rounded-full border border-white/15 text-sm font-semibold text-stone-200 transition hover:bg-white/[0.06] active:scale-95"
+            className="btn btn-quiet px-2 text-base"
           >
             Use full image
           </button>
           <button
             onClick={confirm}
             disabled={busy || !area}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-b from-bronze-300 to-bronze-500 text-sm font-semibold text-ink-950 transition active:scale-95 disabled:opacity-60"
+            className="btn px-2 text-base"
           >
             {busy ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} Crop & analyze
           </button>

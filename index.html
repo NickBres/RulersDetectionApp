@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#0b0908" />
+    <meta name="theme-color" content="#1b1612" />
     <meta name="description" content="Upload a photo of a Hasmonean coin. Our AI identifies its Paleo-Hebrew letters and helps you discover which ruler issued it." />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <script>
@@ -15,7 +15,7 @@
         } catch (e) {}
         if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
         document.documentElement.dataset.theme = theme
-        if (theme === 'light') document.querySelector('meta[name="theme-color"]').content = '#f7f5f1'
+        if (theme === 'light') document.querySelector('meta[name="theme-color"]').content = '#f1efeb'
       })()
     </script>
     <title>Hasmonean Coin Identifier</title>

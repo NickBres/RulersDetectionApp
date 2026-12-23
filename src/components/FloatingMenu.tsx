@@ -49,26 +49,27 @@ export function FloatingMenu({ items }: { items: MenuItem[] }) {
     >
       <button
         onClick={(e) => onClick(e.currentTarget)}
-        className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-stone-200 transition hover:bg-white/[0.07] hover:text-stone-50 active:scale-[0.97]"
+        className="flex h-11 w-full items-center gap-3 rounded-md px-3 text-left text-base font-medium transition hover:bg-ink/10 active:scale-[0.97]"
       >
         {icon}
         {label}
       </button>
     </li>
   )
-  const iconClass = 'size-[18px] shrink-0 text-bronze-300'
+  const iconClass = 'size-[18px] shrink-0 text-mark'
 
   return (
     <nav
       ref={root}
       aria-label="Quick navigation"
-      className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6"
+      // The closed menu still takes up space, so only its visible parts may catch clicks.
+      className="pointer-events-none fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6"
     >
       <ul
         id="quick-menu"
         inert={!open}
-        className={`max-h-[calc(100dvh-7rem)] w-52 origin-bottom-right overflow-y-auto rounded-2xl border border-white/10 bg-ink-900 p-1.5 shadow-2xl shadow-black/40 transition duration-300 ${
-          open ? '' : 'pointer-events-none scale-75 opacity-0'
+        className={`max-h-[calc(100dvh-7rem)] w-56 origin-bottom-right overflow-y-auto rounded-xl bg-surface p-1.5 shadow-xl shadow-black/30 transition duration-300 ${
+          open ? 'pointer-events-auto' : 'scale-75 opacity-0'
         }`}
       >
         {items.map(({ label, icon: Icon, to }, i) => row(i, <Icon className={iconClass} />, label, () => go(to)))}
@@ -85,7 +86,7 @@ export function FloatingMenu({ items }: { items: MenuItem[] }) {
         aria-expanded={open}
         aria-controls="quick-menu"
         aria-label={open ? 'Close menu' : 'Open menu'}
-        className="relative grid size-14 place-items-center rounded-full bg-gradient-to-b from-bronze-300 to-bronze-500 text-ink-950 shadow-lg shadow-black/30 transition duration-300 hover:scale-105 active:scale-90"
+        className="pointer-events-auto relative grid size-14 place-items-center rounded-full bg-mark text-on-mark shadow-lg shadow-black/25 transition duration-300 hover:scale-105 active:scale-90"
       >
         <Menu className={`absolute size-6 transition duration-300 ${open ? 'scale-50 rotate-90 opacity-0' : ''}`} />
         <X className={`absolute size-6 transition duration-300 ${open ? '' : 'scale-50 -rotate-90 opacity-0'}`} />
