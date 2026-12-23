@@ -22,7 +22,7 @@ export function HowItWorks({ intro, demo }: { intro: boolean; demo: DemoCoin }) 
   const ranked = (Object.keys(proba) as RulerId[]).sort((a, b) => proba[b] - proba[a])
 
   return (
-    <section id="how" className="bg-band transition-colors">
+    <section className="bg-band transition-colors">
       <div className="wrap py-[clamp(4rem,8vw,9rem)]">
         <Reveal animate={intro}>
           <h2 className="text-[clamp(2.25rem,5vw,6rem)] leading-none font-medium tracking-[-0.02em]">How it works</h2>

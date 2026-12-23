@@ -1,11 +1,20 @@
 import { useLayoutEffect, useRef } from 'react'
 import { letterInfo } from '../lib/letters'
 import { liftLetters } from '../lib/motion'
+import { useLetterPointer } from '../lib/pointer'
 import type { Detection } from '../lib/types'
+
+interface Photo {
+  url: string
+  width: number
+  height: number
+}
 
 interface Props {
   /** Letters grouped into the rows of the coin, each in reading order. */
   rows: Detection[][]
+  /** The photo and the pixel space its letters are measured in. */
+  photo: Photo
   /** The letter to describe: the one pointed at, or the last one touched. */
   detail: Detection | null
   isActive: (d: Detection) => boolean
@@ -28,6 +37,8 @@ export function LettersPanel(p: Props) {
   const allOn = visible.every((d) => !p.disabled.has(d.id))
   const detail = visible.find((d) => d.id === p.detail?.id)
 
+  const pointer = useLetterPointer(p.hoveredId, p.onHover, p.onToggle)
+
   // A new result: letters travel from the coin to their rows, if the rows are on screen.
   const board = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
@@ -38,7 +49,7 @@ export function LettersPanel(p: Props) {
   }, [])
 
   return (
-    <div id="letters" className="scroll-mt-8">
+    <div>
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-[clamp(1.5rem,2.4vw,2.75rem)] leading-tight font-semibold tracking-tight">Inscription</h3>
@@ -67,9 +78,7 @@ export function LettersPanel(p: Props) {
                     data-letter={d.id}
                     aria-pressed={active}
                     aria-label={`${name}, ${percent(d.confidence)}% confidence`}
-                    onClick={() => p.onToggle(d.id)}
-                    onPointerEnter={() => p.onHover(d.id)}
-                    onPointerLeave={() => p.onHover(null)}
+                    {...pointer(d.id)}
                     onFocus={() => p.onHover(d.id)}
                     onBlur={() => p.onHover(null)}
                     className={`flex h-16 max-w-16 min-w-0 flex-1 animate-pop-in flex-col items-center justify-center gap-1.5 rounded-md border-2 transition active:scale-90 ${
@@ -89,16 +98,27 @@ export function LettersPanel(p: Props) {
       )}
 
       {/* Fixed minimum height, so the panel does not jump when the text changes. */}
-      <p className="mt-4 min-h-12 text-base text-muted">
+      <div className="mt-4 flex min-h-20 items-center gap-4 text-base text-muted lg:min-h-12 lg:items-start land:min-h-12 land:items-start">
         {detail ? (
           <>
-            <span className="font-semibold text-ink">{letterInfo(detail.class).name}</span>, {percent(detail.confidence)}%
-            confidence. {p.isActive(detail) ? 'Select it to exclude it.' : 'Excluded. Select it to use it again.'}
+            <Closeup letter={detail} photo={p.photo} />
+            <p>
+              <span className="font-semibold text-ink">{letterInfo(detail.class).name}</span>, {percent(detail.confidence)}%
+              confidence.{p.isActive(detail) ? ' ' : ' Excluded. '}
+              <span className="pointer-coarse:hidden">{p.isActive(detail) ? 'Select it to exclude it.' : 'Select it to use it again.'}</span>
+              <span className="hidden pointer-coarse:inline">
+                {p.hoveredId !== detail.id ? 'Tap it to highlight it.' : p.isActive(detail) ? 'Tap again to exclude it.' : 'Tap again to use it.'}
+              </span>
+            </p>
           </>
         ) : (
-          'Laid out as on the coin, read right to left. Numbers show confidence in percent. Select a letter to exclude it.'
+          <p>
+            Laid out as on the coin, read right to left. Numbers show confidence in percent.{' '}
+            <span className="pointer-coarse:hidden">Select a letter to exclude it.</span>
+            <span className="hidden pointer-coarse:inline">Tap a letter to see it on the coin, and again to exclude it.</span>
+          </p>
         )}
-      </p>
+      </div>
 
       <div className="mt-6">
         <div className="mb-3 flex justify-between text-lg">
@@ -116,5 +136,22 @@ export function LettersPanel(p: Props) {
         />
       </div>
     </div>
+  )
+}
+
+/** The letter as it looks on the coin, for one-column screens where the photo is scrolled out of view. */
+function Closeup({ letter, photo }: { letter: Detection; photo: Photo }) {
+  const side = Math.max(letter.width, letter.height) * 1.2
+  const offset = (centre: number, size: number) => `${((centre - side / 2) / (size - side)) * 100}%`
+  return (
+    <span
+      aria-hidden
+      className="size-20 shrink-0 rounded-md bg-no-repeat lg:hidden land:hidden"
+      style={{
+        backgroundImage: `url("${photo.url}")`,
+        backgroundSize: `${(photo.width / side) * 100}% ${(photo.height / side) * 100}%`,
+        backgroundPosition: `${offset(letter.x, photo.width)} ${offset(letter.y, photo.height)}`,
+      }}
+    />
   )
 }

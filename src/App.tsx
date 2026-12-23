@@ -1,11 +1,9 @@
-import { ArrowLeft, Coins, Crown, Info, Languages, ScanText, Upload } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { About } from './components/About'
 import { CoinViewer } from './components/CoinViewer'
 import { CropDialog } from './components/CropDialog'
 import { DetailsPanel } from './components/DetailsPanel'
-import { FloatingMenu, type MenuItem } from './components/FloatingMenu'
 import { Footer } from './components/Footer'
 import { HowItWorks } from './components/HowItWorks'
 import { LettersPanel } from './components/LettersPanel'
@@ -42,13 +40,6 @@ function imageAspect(url: string) {
     img.src = url
   })
 }
-
-const HOME_MENU: MenuItem[] = [
-  { label: 'Upload a coin', icon: Upload, to: 'upload' },
-  { label: 'Rulers', icon: Crown, to: 'rulers' },
-  { label: 'How it works', icon: ScanText, to: 'how' },
-  { label: 'About the project', icon: Info, to: 'about' },
-]
 
 export default function App() {
   const [analysis, setAnalysis] = useState<Analysis | null>(null)
@@ -202,13 +193,6 @@ export default function App() {
 
   const setAll = (enabled: boolean) => setDisabled(enabled ? new Set() : new Set(shown.map((d) => d.id)))
 
-  const resultMenu: MenuItem[] = [
-    { label: 'New coin', icon: ArrowLeft, to: goHome },
-    { label: 'Coin', icon: Coins, to: 'coin' },
-    { label: 'Ruler', icon: Crown, to: 'ruler' },
-    ...(result ? [{ label: 'Inscription', icon: Languages, to: 'letters' }] : []),
-  ]
-
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip">
       <main className="flex-1">
@@ -220,7 +204,7 @@ export default function App() {
           </>
         ) : (
           <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-x-[clamp(2rem,6vw,8rem)] gap-y-12 pt-6 pb-24 land:grid-cols-2 land:items-start lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:pt-10">
-            <div id="coin" className="min-w-0 scroll-mt-6 land:sticky land:top-4 lg:sticky lg:top-8">
+            <div id="coin" className="min-w-0 land:sticky land:top-4 lg:sticky lg:top-8">
               <CoinViewer
                 url={analysis.source.url}
                 name={analysis.source.name}
@@ -241,7 +225,7 @@ export default function App() {
             </div>
 
             <div className="flex min-w-0 flex-col gap-14">
-              <div id="ruler" className="scroll-mt-6">
+              <div>
                 <ResultCard
                   proba={proba}
                   detecting={analysis.status === 'detecting'}
@@ -253,6 +237,7 @@ export default function App() {
                 <>
                   <LettersPanel
                     rows={rows}
+                    photo={{ url: analysis.source.url, ...result.image }}
                     detail={detections.find((d) => d.id === (hoveredId ?? lastId)) ?? null}
                     isActive={isActive}
                     disabled={disabled}
@@ -270,8 +255,6 @@ export default function App() {
           </div>
         )}
       </main>
-
-      <FloatingMenu key={analysis ? 'result' : 'home'} items={analysis ? resultMenu : HOME_MENU} />
 
       {cropping && (
         <CropDialog

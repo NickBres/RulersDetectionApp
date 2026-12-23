@@ -51,7 +51,7 @@ export function UploadHero({ demos, intro, lastDemo, onFile, onDemo }: Props) {
   }, [onFile])
 
   return (
-    <section id="upload" className={`hero wrap ${intro ? 'stagger' : ''}`}>
+    <section className={`hero wrap ${intro ? 'stagger' : ''}`}>
       <h1 className="hero-title font-medium tracking-[-0.02em] text-balance [grid-area:title]">Hasmonean Coin Identifier</h1>
       <p className="max-w-[41ch] text-[clamp(1.125rem,1.3vw,1.5rem)] leading-[1.4] text-pretty [grid-area:lead] max-[760px]:max-w-none">
         Upload a photo of a Hasmonean coin of the “Priestly” type (Paleo-Hebrew/Double cornucopiae). Our AI identifies the

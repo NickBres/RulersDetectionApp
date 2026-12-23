@@ -8,7 +8,7 @@ const TEAM = [
 
 export function About({ intro }: { intro: boolean }) {
   return (
-    <section id="about" className="wrap py-[clamp(4rem,8vw,9rem)]">
+    <section className="wrap py-[clamp(4rem,8vw,9rem)]">
       <Reveal animate={intro} className="grid gap-x-[clamp(2rem,6vw,8rem)] gap-y-8 min-[761px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <h2 className="text-[clamp(2.25rem,5vw,6rem)] leading-none font-medium tracking-[-0.02em]">About the project</h2>
         <div className="space-y-5 text-[clamp(1.125rem,1.5vw,1.75rem)] leading-[1.45] text-pretty">

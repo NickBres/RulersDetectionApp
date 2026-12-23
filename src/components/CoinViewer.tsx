@@ -1,6 +1,7 @@
 import { ArrowLeft, Crop, Eye, EyeOff } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { letterInfo } from '../lib/letters'
+import { useLetterPointer } from '../lib/pointer'
 import type { Detection } from '../lib/types'
 
 interface Props {
@@ -27,6 +28,7 @@ interface Props {
 
 export function CoinViewer(p: Props) {
   const { space } = p
+  const pointer = useLetterPointer(p.hoveredId, p.onHover, p.onToggle)
   const unit = space ? Math.max(space.width, space.height) / 100 : 1
 
   return (
@@ -70,7 +72,6 @@ export function CoinViewer(p: Props) {
               viewBox={`0 0 ${space.width} ${space.height}`}
               preserveAspectRatio="none"
               className="absolute inset-0 size-full"
-              onPointerLeave={() => p.onHover(null)}
             >
               {p.detections.map((d, i) => {
                 const glyph = letterInfo(d.class).glyph
@@ -89,8 +90,7 @@ export function CoinViewer(p: Props) {
                     aria-pressed={active}
                     className="origin-center animate-pop-in cursor-pointer transition-opacity duration-200 [transform-box:fill-box]"
                     style={{ opacity: dimmed ? 0.25 : active ? 1 : 0.55, animationDelay: p.stagger ? `${250 + i * 35}ms` : '0ms' }}
-                    onPointerEnter={() => p.onHover(d.id)}
-                    onClick={() => p.onToggle(d.id)}
+                    {...pointer(d.id)}
                   >
                     {/* A dark edge under the box keeps it visible on pale coins. */}
                     <rect

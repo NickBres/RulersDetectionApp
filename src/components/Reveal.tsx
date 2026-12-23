@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 interface Props {
   as?: 'div' | 'li'
-  id?: string
   /** Animate in when scrolled into view. When false, the content is simply there. */
   animate: boolean
   /** Milliseconds, to stagger neighbours. */
@@ -11,7 +10,7 @@ interface Props {
   children: ReactNode
 }
 
-export function Reveal({ as: Tag = 'div', id, animate, delay = 0, className = '', children }: Props) {
+export function Reveal({ as: Tag = 'div', animate, delay = 0, className = '', children }: Props) {
   const ref = useRef<HTMLElement | null>(null)
   const [shown, setShown] = useState(!animate)
 
@@ -32,7 +31,6 @@ export function Reveal({ as: Tag = 'div', id, animate, delay = 0, className = ''
       ref={(el: HTMLElement | null) => {
         ref.current = el
       }}
-      id={id}
       data-shown={shown}
       className={`reveal ${className}`}
       style={{ transitionDelay: `${delay}ms` }}

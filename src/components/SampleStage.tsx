@@ -3,6 +3,7 @@ import type { RulerId } from '../lib/classifier'
 import type { DemoCoin } from '../lib/demos'
 import { letterInfo } from '../lib/letters'
 import { liftLetters } from '../lib/motion'
+import { useLetterPointer } from '../lib/pointer'
 import { RULERS } from '../lib/rulers'
 import { readingRows } from '../lib/sort'
 import { LetterBoxes } from './LetterBoxes'
@@ -23,6 +24,7 @@ export function SampleStage({ demos, intro, lastDemo, onOpen }: Props) {
   const [seen, setSeen] = useState(!intro)
   /** The first ruler lights up only once its letters have been read. */
   const [named, setNamed] = useState(!intro)
+  const pointer = useLetterPointer(hot, setHot)
   const animate = useRef(intro)
   const coin = useRef<HTMLDivElement>(null)
   const letters = useRef<HTMLDivElement>(null)
@@ -59,7 +61,6 @@ export function SampleStage({ demos, intro, lastDemo, onOpen }: Props) {
       <div
         ref={coin}
         className="stage-coin relative aspect-square justify-self-center [grid-area:coin]"
-        onPointerLeave={() => setHot(null)}
       >
         {demos.map((d) => (
           <img
@@ -71,7 +72,7 @@ export function SampleStage({ demos, intro, lastDemo, onOpen }: Props) {
             style={{ viewTransitionName: d.id === id && d.id === lastDemo ? 'coin' : undefined }}
           />
         ))}
-        <LetterBoxes rows={rows} image={demo.result.image} hot={hot} onHot={setHot} />
+        <LetterBoxes rows={rows} image={demo.result.image} hot={hot} pointer={pointer} />
       </div>
 
       <div
@@ -80,7 +81,6 @@ export function SampleStage({ demos, intro, lastDemo, onOpen }: Props) {
         role="img"
         aria-label={`The ${rows.flat().length} letters read on this coin, in the same rows`}
         className={`space-y-1.5 [grid-area:letters] ${seen ? '' : 'opacity-0'}`}
-        onPointerLeave={() => setHot(null)}
       >
         {rows.map((row) => (
           <div key={row[0].id} className="flex justify-center gap-1.5">
@@ -89,8 +89,8 @@ export function SampleStage({ demos, intro, lastDemo, onOpen }: Props) {
                 key={`${id}-${p.id}`}
                 data-letter={p.id}
                 lang="he"
-                onPointerEnter={() => setHot(p.id)}
-                className={`grid aspect-[1/1.08] min-w-0 flex-[0_1_3.5rem] place-items-center rounded-md font-hebrew text-[clamp(1.35rem,2.1vw,2.25rem)] leading-none font-semibold transition-colors ${hot === p.id ? 'bg-hot text-on-hot' : 'bg-tile'}`}
+                {...pointer(p.id)}
+                className={`grid aspect-[1/1.08] cursor-pointer min-w-0 flex-[0_1_3.5rem] place-items-center rounded-md font-hebrew text-[clamp(1.35rem,2.1vw,2.25rem)] leading-none font-semibold transition-colors ${hot === p.id ? 'bg-hot text-on-hot' : 'bg-tile'}`}
               >
                 {letterInfo(p.class).glyph}
               </span>
@@ -99,7 +99,7 @@ export function SampleStage({ demos, intro, lastDemo, onOpen }: Props) {
         ))}
       </div>
 
-      <div id="rulers" role="group" aria-labelledby="rulers-title" className="scroll-mt-8 self-end [grid-area:rulers] max-[760px]:self-auto">
+      <div role="group" aria-labelledby="rulers-title" className="self-end [grid-area:rulers] max-[760px]:self-auto">
         <h2 id="rulers-title" className="text-[1.0625rem] text-muted">
           Rulers it can identify
         </h2>
