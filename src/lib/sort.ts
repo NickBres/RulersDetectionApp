@@ -1,5 +1,8 @@
 import type { Prediction } from './types'
 
+const MAX_TILT = 25
+const RAD = Math.PI / 180
+
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b)
   const m = s.length >> 1
@@ -7,22 +10,34 @@ const median = (xs: number[]) => {
 }
 
 /**
- * Sort letters in Hebrew reading order: group into rows top-to-bottom using an
- * adaptive row threshold, then read each row right-to-left.
+ * Group letters into the rows of the inscription, top to bottom, each row read right to left.
+ * Coins are rarely photographed perfectly upright, so this tries small tilts and keeps the one
+ * that gives the fewest, flattest rows.
  */
-export function sortHebrew<T extends Prediction>(predictions: T[], imageHeight: number): T[] {
+export function readingRows<T extends Prediction>(predictions: T[]): T[][] {
   if (predictions.length === 0) return []
-  const byY = [...predictions].sort((a, b) => a.y - b.y)
+  const letterHeight = median(predictions.map((p) => p.height))
 
-  const medianHeight = median(byY.map((p) => p.height))
-  const gaps = byY.slice(1).map((p, i) => Math.abs(p.y - byY[i].y))
-  const avgGap = gaps.length ? gaps.reduce((a, b) => a + b, 0) / gaps.length : medianHeight
-  const rowThreshold = Math.max(medianHeight * 0.5, avgGap * 0.8, imageHeight * 0.01)
+  let best = { score: Infinity, rows: [] as T[][] }
+  for (let tilt = -MAX_TILT; tilt <= MAX_TILT; tilt++) {
+    const sin = Math.sin(tilt * RAD)
+    const cos = Math.cos(tilt * RAD)
+    const levelled = predictions
+      .map((p) => ({ p, y: (p.y * cos - p.x * sin) / letterHeight }))
+      .sort((a, b) => a.y - b.y)
 
-  const rows: T[][] = [[byY[0]]]
-  for (let i = 1; i < byY.length; i++) {
-    if (Math.abs(byY[i].y - byY[i - 1].y) > rowThreshold) rows.push([byY[i]])
-    else rows[rows.length - 1].push(byY[i])
+    const rows = [[levelled[0]]]
+    for (let i = 1; i < levelled.length; i++) {
+      if (levelled[i].y - levelled[i - 1].y > 0.35) rows.push([levelled[i]])
+      else rows[rows.length - 1].push(levelled[i])
+    }
+
+    const spread = rows.reduce((sum, row) => {
+      const mean = row.reduce((a, b) => a + b.y, 0) / row.length
+      return sum + row.reduce((a, b) => a + (b.y - mean) ** 2, 0)
+    }, 0)
+    const score = spread + rows.length * 0.35 + Math.abs(tilt) * 0.002
+    if (score < best.score) best = { score, rows: rows.map((row) => row.map((r) => r.p)) }
   }
-  return rows.flatMap((row) => row.sort((a, b) => b.x - a.x))
+  return best.rows.map((row) => row.sort((a, b) => b.x - a.x))
 }

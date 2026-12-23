@@ -1,5 +1,7 @@
 import { AlertTriangle, Crown, Loader2 } from 'lucide-react'
+import { useRef } from 'react'
 import type { RulerId } from '../lib/classifier'
+import { useFlip, useTween } from '../lib/motion'
 import { RULERS } from '../lib/rulers'
 
 interface Props {
@@ -9,7 +11,8 @@ interface Props {
   onRetry?: () => void
 }
 
-const pct = (v: number) => `${(v * 100).toFixed(v > 0.995 || v < 0.005 ? 1 : 0)}%`
+/** Precision follows the final value, so digits do not jump while the number is moving. */
+const pct = (v: number, final: number) => `${(v * 100).toFixed(final > 0.995 || final < 0.005 ? 1 : 0)}%`
 
 function verdict(p: number) {
   if (p >= 0.85) return { label: 'Strong match', tone: 'text-emerald-300 bg-emerald-400/10 border-emerald-400/20' }
@@ -72,10 +75,10 @@ export function ResultCard({ proba, detecting, error, onRetry }: Props) {
         <p className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.12em] whitespace-nowrap text-stone-500 uppercase min-[360px]:tracking-[0.18em]">
           <Crown className="size-3.5 text-bronze-400" /> Most likely ruler
         </p>
-        <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${v.tone}`}>{v.label}</span>
+        <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap transition-colors ${v.tone}`}>{v.label}</span>
       </div>
 
-      <div className="relative mt-4 flex items-end justify-between gap-4">
+      <div key={top.id} className="animate-fade-up relative mt-4 flex items-end justify-between gap-4">
         <div className="min-w-0">
           <h2 className="font-display text-[1.75rem] leading-tight font-semibold tracking-tight text-balance text-stone-50 sm:text-4xl">
             {top.name}
@@ -91,30 +94,43 @@ export function ResultCard({ proba, detecting, error, onRetry }: Props) {
         Typical legend: “{top.inscription}”
       </p>
 
-      <ul className="relative mt-6 space-y-3">
-        {ranked.map((id, i) => (
-          <li key={id}>
-            <div className="mb-1.5 flex justify-between text-sm">
-              <span className={i === 0 ? 'font-medium text-stone-100' : 'text-stone-400'}>{RULERS[id].name}</span>
-              <span className={`tabular-nums ${i === 0 ? 'font-semibold text-bronze-200' : 'text-stone-500'}`}>
-                {pct(proba[id])}
-              </span>
-            </div>
-            <div className="h-2 overflow-hidden rounded-full bg-white/[0.06]">
-              <div
-                className={`h-full rounded-full transition-[width] duration-700 ease-out ${
-                  i === 0 ? 'bg-gradient-to-r from-bronze-500 to-bronze-300' : 'bg-stone-600'
-                }`}
-                style={{ width: `${Math.max(proba[id] * 100, 1)}%` }}
-              />
-            </div>
-          </li>
-        ))}
-      </ul>
+      <Ranking proba={proba} ranked={ranked} />
 
       <p className="relative mt-6 text-xs text-stone-500">
         Machine-learning estimate. Verify with a specialist before relying on it.
       </p>
     </div>
+  )
+}
+
+function Ranking({ proba, ranked }: { proba: Record<RulerId, number>; ranked: RulerId[] }) {
+  const list = useRef<HTMLUListElement>(null)
+  useFlip(list, ranked.join())
+  return (
+    <ul ref={list} className="relative mt-6 space-y-3">
+      {ranked.map((id, i) => (
+        <Score key={id} name={RULERS[id].name} value={proba[id]} top={i === 0} />
+      ))}
+    </ul>
+  )
+}
+
+function Score({ name, value, top }: { name: string; value: number; top: boolean }) {
+  const shown = useTween(value)
+  return (
+    <li>
+      <div className="mb-1.5 flex justify-between text-sm">
+        <span className={`transition-colors ${top ? 'font-medium text-stone-100' : 'text-stone-400'}`}>{name}</span>
+        <span className={`tabular-nums transition-colors ${top ? 'font-semibold text-bronze-200' : 'text-stone-500'}`}>
+          {pct(shown, value)}
+        </span>
+      </div>
+      <div className="h-2 overflow-hidden rounded-full bg-white/[0.06]">
+        <div
+          className={`h-full origin-left rounded-full ${top ? 'bg-gradient-to-r from-bronze-500 to-bronze-300' : 'bg-stone-600'}`}
+          style={{ transform: `scaleX(${Math.max(shown, 0.01)})` }}
+        />
+      </div>
+    </li>
   )
 }

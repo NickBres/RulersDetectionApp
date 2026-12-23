@@ -1,4 +1,4 @@
-import { Crop, Eye, EyeOff, RotateCcw } from 'lucide-react'
+import { ArrowLeft, Crop, Eye, EyeOff } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { letterInfo } from '../lib/letters'
 import type { Detection } from '../lib/types'
@@ -18,6 +18,8 @@ interface Props {
   showBoxes: boolean
   onShowBoxesChange: (v: boolean) => void
   detecting: boolean
+  /** Bring the letters in one by one, in reading order. */
+  stagger: boolean
   onReset: () => void
   /** Re-open the crop step (uploads only). */
   onCrop?: () => void
@@ -45,9 +47,12 @@ export function CoinViewer(p: Props) {
               <Crop className="size-4" />
             </IconButton>
           )}
-          <IconButton label="Analyze another coin" onClick={p.onReset}>
-            <RotateCcw className="size-4" />
-          </IconButton>
+          <button
+            onClick={p.onReset}
+            className="group ml-1 inline-flex h-9 items-center gap-1.5 rounded-full border border-white/10 px-3 text-sm font-medium whitespace-nowrap text-stone-200 transition hover:bg-white/[0.06] active:scale-95"
+          >
+            <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" /> New coin
+          </button>
         </div>
       </div>
 
@@ -56,11 +61,13 @@ export function CoinViewer(p: Props) {
           className="relative overflow-hidden rounded-2xl"
           style={{ aspectRatio: String(p.aspect), width: `min(100%, calc(var(--coin-h) * ${p.aspect}))` }}
         >
-          <img src={p.url} alt="Coin" className="absolute inset-0 size-full object-contain" draggable={false} />
+          <img src={p.url} alt="Coin" className="absolute inset-0 size-full object-contain" style={{ viewTransitionName: 'coin' }} draggable={false} />
 
           {p.detecting && (
             <div className="pointer-events-none absolute inset-0 bg-ink-950/40">
-              <div className="animate-scan absolute inset-x-0 h-24 -translate-y-1/2 bg-gradient-to-b from-transparent via-bronze-300/35 to-transparent" />
+              <div className="animate-scan absolute inset-0 grid items-center">
+                <div className="h-24 bg-gradient-to-b from-transparent via-[#e8c38a]/45 to-transparent" />
+              </div>
             </div>
           )}
 
@@ -71,7 +78,7 @@ export function CoinViewer(p: Props) {
               className="absolute inset-0 size-full"
               onPointerLeave={() => p.onHover(null)}
             >
-              {p.detections.map((d) => {
+              {p.detections.map((d, i) => {
                 const { color, glyph } = letterInfo(d.class)
                 const active = p.isActive(d)
                 const hovered = p.hoveredId === d.id
@@ -85,8 +92,8 @@ export function CoinViewer(p: Props) {
                     role="button"
                     aria-label={`${letterInfo(d.class).name}, ${Math.round(d.confidence * 100)}%`}
                     aria-pressed={active}
-                    className="cursor-pointer transition-opacity duration-200"
-                    style={{ opacity: dimmed ? 0.25 : active ? 1 : 0.55 }}
+                    className="origin-center animate-pop-in cursor-pointer transition-opacity duration-200 [transform-box:fill-box]"
+                    style={{ opacity: dimmed ? 0.25 : active ? 1 : 0.55, animationDelay: p.stagger ? `${250 + i * 35}ms` : '0ms' }}
                     onPointerEnter={() => p.onHover(d.id)}
                     onClick={() => p.onToggle(d.id)}
                   >
@@ -100,6 +107,7 @@ export function CoinViewer(p: Props) {
                       stroke={color}
                       strokeDasharray={active ? undefined : "6 5"}
                       vectorEffect="non-scaling-stroke"
+                      className="transition-[fill,stroke-width]"
                       style={{ strokeWidth: hovered ? 3 : 2 }}
                     />
                     <g transform={`translate(${left}, ${Math.max(0, top - fs * 1.45)})`}>

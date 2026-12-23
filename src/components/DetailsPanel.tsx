@@ -1,5 +1,5 @@
 import { Check, ChevronDown, Copy } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { FEATURE_KINDS } from '../lib/features'
 import { ALL_LETTERS, letterInfo } from '../lib/letters'
 import type { DetectionResult } from '../lib/types'
@@ -40,7 +40,10 @@ export function DetailsPanel({ features, raw }: Props) {
                   return (
                     <tr key={letter} className={`border-t border-white/[0.04] ${empty ? 'text-stone-600' : 'text-stone-300'}`}>
                       <td className="px-2 py-1.5 text-left">
-                        <span className="font-hebrew" style={{ color: empty ? undefined : letterInfo(letter).color }}>
+                        <span
+                          className={`font-hebrew ${empty ? '' : 'text-letter'}`}
+                          style={{ '--letter': letterInfo(letter).color } as CSSProperties}
+                        >
                           {letterInfo(letter).glyph}
                         </span>{' '}
                         {letterInfo(letter).name}
@@ -86,7 +89,7 @@ function Disclosure({ title, hint, children }: { title: string; hint: string; ch
           <span className="block text-sm font-medium text-stone-200">{title}</span>
           <span className="block text-xs text-stone-500">{hint}</span>
         </span>
-        <ChevronDown className="size-4 text-stone-500 transition group-open:rotate-180" />
+        <ChevronDown className="size-4 text-stone-500 transition duration-300 group-open:rotate-180" />
       </summary>
       <div className="pb-5">{children}</div>
     </details>

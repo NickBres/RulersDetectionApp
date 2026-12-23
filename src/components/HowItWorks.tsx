@@ -1,4 +1,5 @@
 import { Crown, ScanText, SlidersHorizontal } from 'lucide-react'
+import { Reveal } from './Reveal'
 
 const STEPS = [
   {
@@ -9,7 +10,7 @@ const STEPS = [
   {
     icon: SlidersHorizontal,
     title: 'You refine',
-    body: 'Letters are put in reading order (right to left, top to bottom). You can exclude misreads or raise the confidence filter, and the prediction updates instantly.',
+    body: 'Letters are laid out in the rows of the coin, read right to left. You can exclude misreads or raise the confidence filter, and the prediction updates instantly.',
   },
   {
     icon: Crown,
@@ -18,13 +19,15 @@ const STEPS = [
   },
 ]
 
-export function HowItWorks() {
+export function HowItWorks({ intro }: { intro: boolean }) {
   return (
-    <section id="how" className="mx-auto mt-24 max-w-5xl scroll-mt-24">
-      <h2 className="text-center font-display text-3xl font-semibold tracking-tight text-stone-50">How it works</h2>
+    <section id="how" className="mx-auto mt-24 max-w-5xl scroll-mt-10">
+      <Reveal animate={intro}>
+        <h2 className="text-center font-display text-3xl font-semibold tracking-tight text-stone-50">How it works</h2>
+      </Reveal>
       <ol className="mt-10 grid gap-4 md:grid-cols-3">
         {STEPS.map(({ icon: Icon, title, body }, i) => (
-          <li key={title} className="card p-6">
+          <Reveal as="li" key={title} animate={intro} delay={i * 90} className="card p-6">
             <div className="flex items-center gap-3">
               <span className="grid size-10 place-items-center rounded-xl bg-bronze-400/10 text-bronze-300">
                 <Icon className="size-5" />
@@ -33,7 +36,7 @@ export function HowItWorks() {
             </div>
             <h3 className="mt-4 font-semibold text-stone-100">{title}</h3>
             <p className="mt-2 text-sm leading-relaxed text-stone-400">{body}</p>
-          </li>
+          </Reveal>
         ))}
       </ol>
     </section>

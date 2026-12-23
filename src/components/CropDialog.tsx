@@ -18,8 +18,6 @@ export function CropDialog({ file, onCancel, onDone }: Props) {
   const [area, setArea] = useState<Area | null>(null)
   const [busy, setBusy] = useState(false)
 
-  useEffect(() => () => URL.revokeObjectURL(url), [url])
-
   // Lock page scroll and allow Escape to cancel while the dialog is open.
   useEffect(() => {
     const prev = document.body.style.overflow
@@ -80,12 +78,14 @@ export function CropDialog({ file, onCancel, onDone }: Props) {
           cropShape="round"
           showGrid={false}
           maxZoom={6}
+          // Revoking on unmount would kill the URL during a StrictMode remount, before the photo loads.
+          onMediaLoaded={() => URL.revokeObjectURL(url)}
           onCropChange={setCrop}
           onZoomChange={setZoom}
           onCropComplete={(_, px) => setArea(px)}
           style={{
             containerStyle: { background: 'transparent' },
-            cropAreaStyle: { border: '2px solid rgb(232 195 138 / 0.9)', color: 'rgb(11 9 8 / 0.75)' },
+            cropAreaStyle: { border: '2px solid var(--color-bronze-300)', color: 'color-mix(in srgb, var(--color-ink-950) 75%, transparent)' },
           }}
         />
       </div>

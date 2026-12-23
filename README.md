@@ -1,4 +1,4 @@
-# Hasmonean Coins — Ruler Identifier
+# Hasmonean Coin Identifier
 
 Upload a photo of a Hasmonean coin. The app detects the paleo-Hebrew letters of its
 inscription and predicts which ruler issued it: John Hyrcanus I, Judah Aristobulus I

@@ -4,9 +4,21 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#0b0908" />
-    <meta name="description" content="Identify the ruler behind a Hasmonean coin from a photo of its inscription." />
+    <meta name="description" content="Upload a photo of a Hasmonean coin. Our AI identifies its Paleo-Hebrew letters and helps you discover which ruler issued it." />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Hasmonean Coins · Ruler Identifier</title>
+    <script>
+      // Set the theme before first paint. Keep in sync with src/lib/theme.ts.
+      ;(function () {
+        var theme = null
+        try {
+          theme = localStorage.getItem('theme')
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        document.documentElement.dataset.theme = theme
+        if (theme === 'light') document.querySelector('meta[name="theme-color"]').content = '#f7f5f1'
+      })()
+    </script>
+    <title>Hasmonean Coin Identifier</title>
   </head>
   <body>
     <div id="root"></div>
